@@ -15,6 +15,7 @@
 (() => {
     'use strict';
     const $ = id => document.getElementById(id);
+    const THEME = 'rockin-around.mp3'; // играет в начале игры и во время таймера
     const SAVE = 'svoya-igra-2027-v3';
     const audio = new Audio();
     const preloaded = [];
@@ -26,6 +27,7 @@
     let answered = false;   // ответ уже показан
     let opening = false;    // клетка мигает, вопрос вот-вот откроется
     let timer = 0;
+    let bellCtx = null;
 
     /* ---------- звук ---------- */
     function play(file) {
@@ -76,7 +78,7 @@
                     if (src) (preloaded[preloaded.length] = new Image()).src = src;
                 });
             });
-            preloadSongs(new Set(['intro.mp3', 'categories.mp3', 'incorrect.mp3', '30.mp3', 'super.mp3',
+            preloadSongs(new Set([THEME, 'incorrect.mp3', 'super.mp3',
                 ...Object.values(data).flatMap(q => [(q[4] || {})['песня'], (q[4] || {})['песня_ответа'], q[0] === '4' && q[2]]).filter(Boolean)]));
             const saved = load();
             $('btn_resume').hidden = !(saved && saved.teams && saved.played.length);
@@ -91,7 +93,7 @@
         $('start').hidden = true;
         $('hello').hidden = false;
         document.querySelector('.input_com_name').focus();
-        play('intro.mp3');
+        play(THEME);
     };
     $('btn_resume').onclick = () => {
         state = load();
@@ -105,7 +107,6 @@
         save();
         $('hello').hidden = true;
         startGame();
-        play('categories.mp3');
     };
 
     function startGame() {
@@ -249,11 +250,27 @@
             const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
             $('qst_timer').textContent = left;
             $('qst_timer').classList.toggle('hurry', left <= 5);
-            if (!left) clearInterval(timer);
+            if (!left) { clearInterval(timer); bell(); }
         };
         tick();
         timer = setInterval(tick, 200);
-        play('30.mp3');
+        play(THEME);
+    }
+    // время вышло: короткий звон поверх песни
+    function bell() {
+        try {
+            bellCtx = bellCtx || new AudioContext();
+            bellCtx.resume();
+            [0, .28, .56].forEach(at => [1568, 3136, 4390].forEach((hz, k) => {
+                const osc = bellCtx.createOscillator(), vol = bellCtx.createGain(), t = bellCtx.currentTime + at;
+                osc.frequency.value = hz;
+                vol.gain.setValueAtTime([.45, .2, .1][k], t);
+                vol.gain.exponentialRampToValueAtTime(.001, t + .9);
+                osc.connect(vol).connect(bellCtx.destination);
+                osc.start(t);
+                osc.stop(t + .9);
+            }));
+        } catch (e) {}
     }
     function stopTimer() {
         clearInterval(timer);
