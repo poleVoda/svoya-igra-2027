@@ -2,7 +2,7 @@
 
 Плюс команде начисляет очки и сразу показывает ответ с музыкой.
 
-Песни после ответов: `pyat-minut.mp3`, `last-christmas.mp3`, `malenkoy-elochke.mp3`, `steklovata.mp3`, `happy-new-year.mp3`. Чтобы поменять песню, загрузите файл с тем же именем.
+Песни после ответов: `mariah-carey.mp3`, `wonderful-christmastime.mp3`, `last-christmas.mp3`, `malenkoy-elochke.mp3`, `steklovata.mp3`, `happy-new-year.mp3`. Чтобы поменять песню, загрузите файл с тем же именем.
 
 Вопросы лежат в `round.json`, формат описан в начале `main.js`.
 
