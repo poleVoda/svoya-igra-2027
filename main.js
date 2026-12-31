@@ -1,6 +1,6 @@
 /*
   Вопросы лежат в round.json. Формат строки: "номер": ["код", "вопрос", "ответ", "подпись"]
-  Номер 34 = третья тема, вопрос за 400. Номера 1-4 – суперигра, у них подпись – это название темы.
+  Номер 34 = третья тема, вопрос за 400. Сколько тем в "row", столько строк на табло. Номера 1-4 – суперигра, у них подпись – это название темы.
   Код 1: вопрос текст, ответ текст
   Код 2: вопрос картинка (имя файла), ответ текст
   Код 3: вопрос текст, ответ картинка (имя файла)
@@ -12,7 +12,7 @@
 (() => {
     'use strict';
     const $ = id => document.getElementById(id);
-    const SAVE = 'svoya-igra-2027';
+    const SAVE = 'svoya-igra-2027-v2';
     const audio = new Audio();
 
     let round = null;       // вопросы из round.json
@@ -71,11 +71,16 @@
         $('start').hidden = true;
         startGame();
     };
+    $('btn_third').onclick = () => {
+        const third = document.querySelectorAll('.input_com_name')[2];
+        third.hidden = !third.hidden;
+        $('btn_third').textContent = third.hidden ? '+ третья команда' : '− убрать третью команду';
+        if (!third.hidden) third.focus();
+    };
     $('teams_form').onsubmit = e => {
         e.preventDefault();
-        let names = [...document.querySelectorAll('.input_com_name')].map(i => i.value.trim());
-        // если вписали две команды или больше, пустые поля в игру не идут
-        names = names.filter(Boolean).length >= 2 ? names.filter(Boolean) : names.map((n, i) => n || 'Команда ' + (i + 1));
+        // играют две команды, третья – только если её добавили кнопкой
+        const names = [...document.querySelectorAll('.input_com_name:not([hidden])')].map((el, i) => el.value.trim() || 'Команда ' + (i + 1));
         state = {teams: names.map(name => ({name, score: 0})), played: [], removed: [], final: false};
         save();
         $('hello').hidden = true;
@@ -95,6 +100,7 @@
     /* ---------- табло ---------- */
     function drawBoard() {
         $('board').textContent = '';
+        $('board').style.setProperty('--rows', round.row.length);
         round.row.forEach((title, r) => {
             const theme = document.createElement('div');
             theme.className = 'theme';

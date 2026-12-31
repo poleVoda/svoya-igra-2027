@@ -52,7 +52,8 @@ button:focus-visible, input:focus-visible {outline: 3px solid var(--frost); outl
 #teams_form {display: flex; flex-direction: column; align-items: center; gap: 2vh; width: min(560px, 90vw);}
 .input_com_name {width: 100%; font-size: min(3.4vh, 5.5vw); padding: 1.6vh 2.4vh; text-align: center; background: #0a1033b3; border: 2px solid var(--line); border-radius: 1.2vh;}
 .input_com_name::placeholder {color: #aab6e6;}
-.note {color: #c2ccf0; font-size: max(14px, 2vh); margin-bottom: 1vh; text-align: center;}
+.add_team {background: none; border: 0; padding: 1vh 2vh; color: var(--gold); font-size: max(15px, 2.4vh);}
+.add_team:hover {text-decoration: underline;}
 .error {max-width: 60ch; text-align: center; color: #ffb9b9; font-size: max(15px, 2.2vh);}
 
 /* Игра */
@@ -71,7 +72,7 @@ button:focus-visible, input:focus-visible {outline: 3px solid var(--frost); outl
 .stake {display: block; width: 100%; max-width: 12vw; margin: .5vh auto 0; text-align: center; font-size: max(13px, 2vh); padding: .4vh; background: var(--night); border: 1px solid var(--line); border-radius: .8vh;}
 
 #stage {position: relative; min-height: 0;}
-#board {height: 100%; display: grid; grid-template: repeat(6, minmax(0, 1fr)) / minmax(0, 3.4fr) repeat(7, minmax(0, 1fr)); gap: 2px; background: var(--line); border: 2px solid var(--line);}
+#board {height: 100%; display: grid; grid-template: repeat(var(--rows, 5), minmax(0, 1fr)) / minmax(0, 3.4fr) repeat(7, minmax(0, 1fr)); gap: 2px; background: var(--line); border: 2px solid var(--line);}
 .theme, .cell {display: grid; place-items: center; border: 0; background: var(--cell); min-width: 0; transition: background-color .08s, color .08s;}
 .theme {font-size: min(3.6vh, 2.2vw); line-height: 1.15; text-align: center; padding: 0 1vw;}
 .cell {font: 700 min(4.6vh, 2.7vw)/1 var(--head); color: var(--gold);}
