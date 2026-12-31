@@ -52,8 +52,6 @@ button:focus-visible, input:focus-visible {outline: 3px solid var(--frost); outl
 #teams_form {display: flex; flex-direction: column; align-items: center; gap: 2vh; width: min(560px, 90vw);}
 .input_com_name {width: 100%; font-size: min(3.4vh, 5.5vw); padding: 1.6vh 2.4vh; text-align: center; background: #0a1033b3; border: 2px solid var(--line); border-radius: 1.2vh;}
 .input_com_name::placeholder {color: #aab6e6;}
-.add_team {background: none; border: 0; padding: 1vh 2vh; color: var(--gold); font-size: max(15px, 2.4vh);}
-.add_team:hover {text-decoration: underline;}
 .error {max-width: 60ch; text-align: center; color: #ffb9b9; font-size: max(15px, 2.2vh);}
 
 /* Игра */
@@ -72,12 +70,12 @@ button:focus-visible, input:focus-visible {outline: 3px solid var(--frost); outl
 .stake {display: block; width: 100%; max-width: 12vw; margin: .5vh auto 0; text-align: center; font-size: max(13px, 2vh); padding: .4vh; background: var(--night); border: 1px solid var(--line); border-radius: .8vh;}
 
 #stage {position: relative; min-height: 0;}
-#board {height: 100%; display: grid; grid-template: repeat(var(--rows, 5), minmax(0, 1fr)) / minmax(0, 3.4fr) repeat(7, minmax(0, 1fr)); gap: 2px; background: var(--line); border: 2px solid var(--line);}
-.theme, .cell {display: grid; place-items: center; border: 0; background: var(--cell); min-width: 0; transition: background-color .08s, color .08s;}
+#board {height: 100%; display: grid; grid-template: none / minmax(0, 3.4fr) repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); background: var(--cell); border: 2px solid var(--line);}
+.theme, .cell {display: grid; place-items: center; border: 1px solid var(--line); background: var(--cell); min-width: 0; transition: background-color .08s, color .08s;}
 .theme {font-size: min(3.6vh, 2.2vw); line-height: 1.15; text-align: center; padding: 0 1vw;}
 .cell {font: 700 min(4.6vh, 2.7vw)/1 var(--head); color: var(--gold);}
 .cell:hover {background: var(--cell-hi);}
-.cell.played {color: #ffffff30; background: #101850; font-size: min(4vh, 2.4vw);}
+.cell.played {color: #ffffff38; font-size: min(4vh, 2.4vw);}
 .flash {background: var(--gold) !important; color: var(--night) !important;}
 
 #final {position: absolute; inset: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 1.6vh; background: var(--night);}
@@ -96,6 +94,10 @@ button:focus-visible, input:focus-visible {outline: 3px solid var(--frost); outl
 #qst.answer small {display: block; margin-top: .9em; font: 500 .5em/1.35 var(--text); color: var(--frost);}
 #qst .emoji {font-size: 2.2em; line-height: 1.3; letter-spacing: .08em;}
 #qst img {display: block; max-width: 100%; height: 56vh; object-fit: contain; margin: 0 auto;}
+#qst .with_photo {display: flex; align-items: center; justify-content: center; gap: 4vw;}
+#qst .with_photo > * {flex: 0 1 auto; min-width: 0;}
+#qst .with_photo img {margin: 0; height: 54vh; max-width: 48vw; flex-shrink: 0; border-radius: 1vh;}
+@media (orientation: portrait) {#qst .with_photo {flex-direction: column;} #qst .with_photo img {height: 34vh; max-width: 100%;}}
 #qst .note_icon {display: block; font-size: 1.6em; animation: glow 1.2s infinite;}
 
 #keys {display: flex; justify-content: center; gap: 1vw; flex-wrap: wrap;}

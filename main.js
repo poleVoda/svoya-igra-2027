@@ -6,18 +6,23 @@
   Код 3: вопрос текст, ответ картинка (имя файла)
   Код 4: вопрос текст, ответ музыка (имя файла), подпись показывается вместе с музыкой
 
+  В конце строки можно добавить медиа, в любом сочетании:
+  {"фото": "a.jpg", "песня": "b.mp3", "фото_ответа": "c.jpg", "песня_ответа": "d.mp3"}
+
   Клавиши: A – ответ, T – 30 секунд, N – закрыть вопрос, F – суперигра и обратно,
   1-4 – убрать или вернуть тему в суперигре
 */
 (() => {
     'use strict';
     const $ = id => document.getElementById(id);
-    const SAVE = 'svoya-igra-2027-v2';
+    const SAVE = 'svoya-igra-2027-v3';
     const audio = new Audio();
+    const preloaded = [];
 
     let round = null;       // вопросы из round.json
     let state = null;       // команды, счёт, сыгранные клетки
     let current = null;     // номер вопроса, за который сейчас дают очки
+    let answered = false;   // ответ уже показан
     let opening = false;    // клетка мигает, вопрос вот-вот откроется
     let timer = 0;
 
@@ -51,6 +56,13 @@
         .then(r => { if (!r.ok) throw new Error('файл не найден'); return r.json(); })
         .then(data => {
             round = data;
+            // фото загружаются заранее, чтобы на вопросе появляться сразу
+            Object.values(data).forEach(q => {
+                const media = q[4] || {};
+                [media['фото'], media['фото_ответа'], q[0] === '2' && q[1], q[0] === '3' && q[2]].forEach(src => {
+                    if (src) (preloaded[preloaded.length] = new Image()).src = src;
+                });
+            });
             const saved = load();
             $('btn_resume').hidden = !(saved && saved.teams && saved.played.length);
         })
@@ -71,16 +83,9 @@
         $('start').hidden = true;
         startGame();
     };
-    $('btn_third').onclick = () => {
-        const third = document.querySelectorAll('.input_com_name')[2];
-        third.hidden = !third.hidden;
-        $('btn_third').textContent = third.hidden ? '+ третья команда' : '− убрать третью команду';
-        if (!third.hidden) third.focus();
-    };
     $('teams_form').onsubmit = e => {
         e.preventDefault();
-        // играют две команды, третья – только если её добавили кнопкой
-        const names = [...document.querySelectorAll('.input_com_name:not([hidden])')].map((el, i) => el.value.trim() || 'Команда ' + (i + 1));
+        const names = [...document.querySelectorAll('.input_com_name')].map((el, i) => el.value.trim() || 'Команда ' + (i + 1));
         state = {teams: names.map(name => ({name, score: 0})), played: [], removed: [], final: false};
         save();
         $('hello').hidden = true;
@@ -100,7 +105,6 @@
     /* ---------- табло ---------- */
     function drawBoard() {
         $('board').textContent = '';
-        $('board').style.setProperty('--rows', round.row.length);
         round.row.forEach((title, r) => {
             const theme = document.createElement('div');
             theme.className = 'theme';
@@ -176,16 +180,23 @@
         $('qst_sect').hidden = false;
         stopTimer();
         setPoints();
-        fill(code === '2' ? image(question) : question, false);
+        const media = round[current][4] || {};
+        answered = false;
+        fill(code === '2' ? image(question) : withMedia(question, media['фото'], media['песня']), false);
+        if (media['песня']) play(media['песня']);
     }
     function showAnswer() {
         if ($('qst_sect').hidden) return;
         const [code, , answer, note] = round[current];
+        const media = round[current][4] || {};
+        answered = true;
         stopTimer();
-        stopAudio();
+        // если у ответа нет своей песни, песня из вопроса продолжает играть
+        if (!media['песня'] || media['песня_ответа']) stopAudio();
+        if (media['песня_ответа']) play(media['песня_ответа']);
         if (code === '3') fill(image(answer), true);
         else if (code === '4') { fill('<span class="note_icon">🎵</span>' + (note || ''), true); play(answer); }
-        else fill(answer, true);
+        else fill(withMedia(answer, media['фото_ответа']), true);
     }
     function closeQuestion() {
         $('qst_sect').hidden = true;
@@ -194,6 +205,10 @@
     }
     function image(file) {
         return '<img alt="" src="' + encodeURI(file) + '">';
+    }
+    function withMedia(text, photo, song) {
+        if (song) text = '<span class="note_icon">🎵</span>' + text;
+        return photo ? '<div class="with_photo">' + image(photo) + '<div>' + text + '</div></div>' : text;
     }
     // вставить текст и подобрать размер, чтобы он целиком влез в окно
     function fill(html, isAnswer) {
@@ -271,16 +286,18 @@
         el.classList.add(sign > 0 ? 'up' : 'down');
         document.activeElement.blur();
         save();
-        // верный ответ закрывает вопрос; в суперигре ставки считаем всем по очереди, поэтому окно остаётся
-        if (sign < 0) { stopTimer(); play('incorrect.mp3'); }
-        else if (!state.final) closeQuestion();
+        // верный ответ сразу открывает правильный ответ с музыкой, на табло возвращает N
+        if (sign < 0) {
+            stopTimer();
+            if (!answered) play('incorrect.mp3');
+        } else if (!state.final && !answered) showAnswer();
     }
 
     /* ---------- клавиши (работают и в русской раскладке) ---------- */
     function press(code) {
         if (!state || $('game').hidden || opening) return;
         if (code === 'KeyA') showAnswer();
-        else if (code === 'KeyN') closeQuestion();
+        else if (code === 'KeyN' || code === 'Escape') closeQuestion();
         else if (code === 'KeyT') startTimer();
         else if (code === 'KeyF') toggleFinal();
         else if (/^Digit[1-4]$/.test(code) && state.final && $('qst_sect').hidden) toggleTheme(code[5]);
