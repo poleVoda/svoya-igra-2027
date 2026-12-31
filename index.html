@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Своя игра. Новый год 2027</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <div id="garland" aria-hidden="true"></div>
+
+    <!-- Первая страница -->
+    <section id="start" class="screen">
+        <h1 class="logo" aria-label="Своя игра"></h1>
+        <p class="year">Новый год 2027</p>
+        <div class="row_btn">
+            <button class="go" id="btn_start">Начать!</button>
+            <button class="go second" id="btn_resume" hidden>Продолжить игру</button>
+        </div>
+        <p class="error" id="load_error" hidden></p>
+    </section>
+
+    <!-- Регистрация команд -->
+    <section id="hello" class="screen" hidden>
+        <h1 class="logo small_logo" aria-label="Своя игра"></h1>
+        <form id="teams_form">
+            <input class="input_com_name" maxlength="24" autocomplete="off" aria-label="Название команды 1" placeholder="Команда 1">
+            <input class="input_com_name" maxlength="24" autocomplete="off" aria-label="Название команды 2" placeholder="Команда 2">
+            <input class="input_com_name" maxlength="24" autocomplete="off" aria-label="Название команды 3" placeholder="Команда 3">
+            <p class="note">Команд две? Оставьте третье поле пустым</p>
+            <button class="go" type="submit">Играть!</button>
+        </form>
+    </section>
+
+    <!-- Игра -->
+    <main id="game" hidden>
+        <div id="score"></div>
+        <div id="stage">
+            <div id="board"></div>
+            <div id="final" hidden></div>
+            <section id="qst_sect" hidden>
+                <div id="qst_head"><span id="qst_theme"></span><span id="qst_timer"></span></div>
+                <div id="qst_box"><div id="qst"></div></div>
+            </section>
+        </div>
+        <div id="keys">
+            <button data-key="KeyA">Ответ <kbd>A</kbd></button>
+            <button data-key="KeyT">30 секунд <kbd>T</kbd></button>
+            <button data-key="KeyN">Закрыть вопрос <kbd>N</kbd></button>
+            <button data-key="KeyF">Суперигра <kbd>F</kbd></button>
+        </div>
+    </main>
+
+    <script src="main.js"></script>
+</body>
+</html>
